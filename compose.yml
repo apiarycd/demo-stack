@@ -1,0 +1,25 @@
+configs:
+  # Define a config from a file; will be mounted as a read‑only file in services
+  app_config:
+    file: ./app.conf
+
+secrets:
+  # Define a secret from a file; Swarm encrypts it during transport and storage
+  db_password:
+    file: ./db_password.txt
+
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "80:80"
+    configs:
+      # Mount the config into the container at the specified target
+      - source: app_config
+        target: /etc/nginx/conf.d/app.conf
+    secrets:
+      # Mount the secret as a file under /run/secrets/ (default path)
+      - source: db_password
+        target: /run/secrets/db_password
+    deploy:
+      replicas: 1
